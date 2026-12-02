@@ -1,5 +1,6 @@
 package app.marmalade.tts.engine
 
+import app.marmalade.tts.data.ChatterboxVoiceCatalog
 import app.marmalade.tts.data.CloudApiVoiceCatalog
 import app.marmalade.tts.data.KittenDirectVoiceCatalog
 import app.marmalade.tts.data.KokoroDirectVoiceCatalog
@@ -55,6 +56,8 @@ class EngineRegistryTest {
             PocketDevVoiceCatalog.ENGINE,
             VitsVoiceCatalog.ENGINE,
             CloudApiVoiceCatalog.ENGINE,
+            ChatterboxVoiceCatalog.ENGINE,
+            ChatterboxVoiceCatalog.TURBO_ENGINE,
         )
         for (engine in engines) {
             assertEquals(engine, EngineRegistry.knownEngineOrDefault(engine))
@@ -112,6 +115,8 @@ class EngineRegistryTest {
                 KittenDirectVoiceCatalog.ENGINE,
                 PocketVoiceCatalog.ENGINE,
                 VitsVoiceCatalog.ENGINE,
+                ChatterboxVoiceCatalog.ENGINE,
+                ChatterboxVoiceCatalog.TURBO_ENGINE,
             ),
             registry.warmable.map { it.engineName },
         )
@@ -121,7 +126,8 @@ class EngineRegistryTest {
     fun `engine classes name themselves after their catalogs`() {
         // The registry keys instances by TtsEngine.engineName; a drift here
         // would silently route every request for that engine to Kokoro.
-        assertEquals(KokoroDirectVoiceCatalog.ENGINE, KokoroDirectEngine.ENGINE_NAME)
+        assertEquals(
+o,KokoroDirectVoiceCatalog.ENGINE, KokoroDirectEngine.ENGINE_NAME)
         assertEquals(KittenDirectVoiceCatalog.ENGINE, KittenDirectEngine.ENGINE_NAME)
         assertEquals(PocketVoiceCatalog.ENGINE, PocketEngine.ENGINE_NAME)
         assertEquals(VitsVoiceCatalog.ENGINE, VitsDirectEngine.ENGINE_NAME)
