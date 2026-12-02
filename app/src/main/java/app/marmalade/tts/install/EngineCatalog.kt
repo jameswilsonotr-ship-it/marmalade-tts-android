@@ -3,6 +3,7 @@ package app.marmalade.tts.install
 import androidx.annotation.StringRes
 import app.marmalade.tts.BuildConfig
 import app.marmalade.tts.R
+import app.marmalade.tts.data.ChatterboxVoiceCatalog
 
 // -----------------------------------------------------------------------------
 // Data flow
@@ -54,16 +55,34 @@ import app.marmalade.tts.R
  *               install from one of them stays current, so nobody is asked
  *               to download the same files again.
  */
-data class EngineArchive(
+data class RemoteModelFile(
+    val relativePath: String,
     val url: String,
-    val sha256: String,
-    val sizeBytes: Long,
+    val sizeBytes: Long = 0L,
+)
+
+data class EngineArchive(
+    val url: String = "",
+    val sha256: String = "",
+    val sizeBytes: Long = 0L,
     val archiveRoot: String = "",
     val sameContentAs: Set<String> = emptySet(),
+    val remoteFiles: List<RemoteModelFile> = emptyList(),
 ) {
+    init {
+        require(url.isNotBlank() || remoteFiles.isNotEmpty()) {
+            "EngineArchive must specify either url or remoteFiles"
+        }
+    }
+
+    /** Deterministic identifier for multi-file remote downloads. */
+    fun effectiveMetaKey(): String =
+        if (sha256.isNotEmpty()) sha256
+        else "remote:" + remoteFiles.joinToString("|") { "${it.relativePath}:${it.sizeBytes}" }
+
     /** Whether an install recorded with [installedSha256] holds this archive's files. */
     fun holdsSameFiles(installedSha256: String?): Boolean =
-        installedSha256 != null && (installedSha256 == sha256 || installedSha256 in sameContentAs)
+        installedSha256 != null && (installedSha256 == effectiveMetaKey() || installedSha256 in sameContentAs)
 }
 
 /**
@@ -216,8 +235,12 @@ data class EngineDescriptor(
 
     init {
         require(name.isNotBlank()) { "engine name must not be blank" }
-        require(archive.url.isNotBlank()) { "engine $name has no archive url" }
-        require(archive.sizeBytes > 0L) { "engine $name has zero-size archive" }
+        require(archive.url.isNotBlank() || archive.remoteFiles.isNotEmpty()) {
+            "engine $name has no archive url or remoteFiles"
+        }
+        require(archive.sizeBytes > 0L || archive.remoteFiles.sumOf { it.sizeBytes } > 0L) {
+            "engine $name has zero-size archive"
+        }
         require(partialLanguageCodes.toSet().size == partialLanguageCodes.size) {
             "engine $name has duplicate partialLanguageCodes"
         }
@@ -606,6 +629,81 @@ object EngineCatalog {
      * *display* order comes from [visibleTo], which sorts production engines
      * ahead of the developer-only ones.
      */
+    private val CHATTERBOX_ONNX_FILES: List<RemoteModelFile> = listOf(
+        RemoteModelFile("onnx/conditional_decoder.onnx", "https://huggingface.co/onnx-community/chatterbox-ONNX/resolve/main/onnx/conditional_decoder.onnx", 6_350_448L),
+        RemoteModelFile("onnx/conditional_decoder.onnx_data", "https://huggingface.co/onnx-community/chatterbox-ONNX/resolve/main/onnx/conditional_decoder.onnx_data", 533_970_816L),
+        RemoteModelFile("onnx/embed_tokens.onnx", "https://huggingface.co/onnx-community/chatterbox-ONNX/resolve/main/onnx/embed_tokens.onnx", 13_286L),
+        RemoteModelFile("onnx/embed_tokens.onnx_data", "https://huggingface.co/onnx-community/chatterbox-ONNX/resolve/main/onnx/embed_tokens.onnx_data", 61_640_704L),
+        RemoteModelFile("onnx/language_model_q4f16.onnx", "https://huggingface.co/onnx-community/chatterbox-ONNX/resolve/main/onnx/language_model_q4f16.onnx", 229_388L),
+        RemoteModelFile("onnx/language_model_q4f16.onnx_data", "https://huggingface.co/onnx-community/chatterbox-ONNX/resolve/main/onnx/language_model_q4f16.onnx_data", 304_737_408L),
+        RemoteModelFile("onnx/speech_encoder.onnx", "https://huggingface.co/onnx-community/chatterbox-ONNX/resolve/main/onnx/speech_encoder.onnx", 1_184_608L),
+        RemoteModelFile("onnx/speech_encoder.onnx_data", "https://huggingface.co/onnx-community/chatterbox-ONNX/resolve/main/onnx/speech_encoder.onnx_data", 591_274_880L),
+        RemoteModelFile("tokenizer.json", "https://huggingface.co/onnx-community/chatterbox-ONNX/resolve/main/tokenizer.json", 28_543L),
+        RemoteModelFile("config.json", "https://huggingface.co/onnx-community/chatterbox-ONNX/resolve/main/config.json", 1_097L),
+        RemoteModelFile("generation_config.json", "https://huggingface.co/onnx-community/chatterbox-ONNX/resolve/main/generation_config.json", 93L),
+        RemoteModelFile("default_voice.wav", "https://huggingface.co/onnx-community/chatterbox-ONNX/resolve/main/default_voice.wav", 714_320L),
+    )
+
+    private val CHATTERBOX_ONNX: EngineDescriptor = run {
+        val total = CHATTERBOX_ONNX_FILES.sumOf { it.sizeBytes }
+        EngineDescriptor(
+            name = ChatterboxVoiceCatalog.ENGINE,
+            displayName = "Chatterbox ONNX",
+            releaseName = "Chatterbox ONNX (Q4F16)",
+            descriptionRes = R.string.engine_chatterbox_desc,
+            downloadSizeBytes = total,
+            installedSizeBytes = total + 4096L,
+            isRecommended = false,
+            archive = EngineArchive(
+                sizeBytes = total,
+                remoteFiles = CHATTERBOX_ONNX_FILES,
+            ),
+            licenseNotice = "LICENSES/chatterbox.md",
+            licenseSummaryRes = R.string.engine_chatterbox_license,
+            taglineRes = R.string.engine_chatterbox_tagline,
+            speedTier = SpeedTier.HEAVY,
+            quality = QualityGrade.EXCELLENT,
+            languageCodes = listOf("en-US"),
+        )
+    }
+
+    private val CHATTERBOX_TURBO_FILES: List<RemoteModelFile> = listOf(
+        RemoteModelFile("onnx/conditional_decoder_q4f16.onnx", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/conditional_decoder_q4f16.onnx", 2_394_210L),
+        RemoteModelFile("onnx/conditional_decoder_q4f16.onnx_data", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/conditional_decoder_q4f16.onnx_data", 162_996_136L),
+        RemoteModelFile("onnx/embed_tokens_q4f16.onnx", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/embed_tokens_q4f16.onnx", 2_548L),
+        RemoteModelFile("onnx/embed_tokens_q4f16.onnx_data", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/embed_tokens_q4f16.onnx_data", 33_648_688L),
+        RemoteModelFile("onnx/language_model_q4f16.onnx", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/language_model_q4f16.onnx", 276_803L),
+        RemoteModelFile("onnx/language_model_q4f16.onnx_data", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/language_model_q4f16.onnx_data", 183_981_430L),
+        RemoteModelFile("onnx/speech_encoder_q4f16.onnx", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/speech_encoder_q4f16.onnx", 1_217_655L),
+        RemoteModelFile("onnx/speech_encoder_q4f16.onnx_data", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/speech_encoder_q4f16.onnx_data", 177_289_008L),
+        RemoteModelFile("tokenizer.json", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/tokenizer.json", 3_562_272L),
+        RemoteModelFile("config.json", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/config.json", 1_188L),
+        RemoteModelFile("generation_config.json", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/generation_config.json", 55L),
+    )
+
+    private val CHATTERBOX_TURBO: EngineDescriptor = run {
+        val total = CHATTERBOX_TURBO_FILES.sumOf { it.sizeBytes }
+        EngineDescriptor(
+            name = ChatterboxVoiceCatalog.TURBO_ENGINE,
+            displayName = "Chatterbox Turbo",
+            releaseName = "Chatterbox Turbo 350M (Q4F16)",
+            descriptionRes = R.string.engine_chatterbox_turbo_desc,
+            downloadSizeBytes = total,
+            installedSizeBytes = total + 4096L,
+            isRecommended = false,
+            archive = EngineArchive(
+                sizeBytes = total,
+                remoteFiles = CHATTERBOX_TURBO_FILES,
+            ),
+            licenseNotice = "LICENSES/chatterbox.md",
+            licenseSummaryRes = R.string.engine_chatterbox_turbo_license,
+            taglineRes = R.string.engine_chatterbox_turbo_tagline,
+            speedTier = SpeedTier.MODERATE,
+            quality = QualityGrade.EXCELLENT,
+            languageCodes = listOf("en-US"),
+        )
+    }
+
     val all: List<EngineDescriptor> = listOf(
         KITTEN_DIRECT,
         KOKORO_DIRECT,
@@ -613,6 +711,8 @@ object EngineCatalog {
         POCKET_TTS_EN,
         POCKET_TTS_EN_DEV,
         VITS_MARMALADE,
+        CHATTERBOX_ONNX,
+        CHATTERBOX_TURBO,
     )
 
     /** Lookup by [EngineDescriptor.name]. Returns null for unknown engines. */
