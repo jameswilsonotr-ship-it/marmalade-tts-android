@@ -370,7 +370,7 @@ data class BenchmarkResult(
     val engineDisplayName: String,
     val engineName: String,
     val voiceId: String,
-    val timings = EnginePhaseTimings,
+    val timings: EnginePhaseTimings,
     /** Length of the produced audio (seconds), used for the realtime-ratio column. */
     val audioSeconds: Double,
     /** audioSeconds / totalSeconds. >1 = faster than realtime, <1 = slower. */
@@ -390,9 +390,9 @@ data class BenchmarkResult(
 
 // -----------------------------------------------------------------------------
 // Preset inputs for the bench. Realistic lengths matching actual TTS use:
-//   Short  ☈ a single Bible verse                  (~30 words / ~40 tokens)
-//   Medium ☈ one short chapter / one paragraph   (~120 words / ~160 tokens)
-//   Long   ☈ one full chapter                     (~270 words / ~360 tokens)
+//   Short  ≈ a single Bible verse                  (~30 words / ~40 tokens)
+//   Medium ≈ one short chapter / one paragraph    (~120 words / ~160 tokens)
+//   Long   ≈ one full chapter                     (~270 words / ~360 tokens)
 //
 // Pocket's `max_token_per_chunk = 50` means Medium + Long will skip words
 // or mangle output until the sentence chunker lands (Pocket can natively
