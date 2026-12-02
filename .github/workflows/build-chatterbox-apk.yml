@@ -280,6 +280,26 @@ jobs:
           name: marmalade-chatterbox-apks-${{ github.run_number }}
           path: |
             release-artifacts/marmalade-chatterbox-fdroid-release.apk
-            release-artifacts/marmalade-chatterbox-play-release.apk"
+            release-artifacts/marmalade-chatterbox-play-release.apk
             release-artifacts/SHA256SUMS.txt
-          if-no-ff–ÆW2Öf÷VæC¢W'&÷ ¢&WFVçF–öâÖF—3¢“  ¢ÒæÖS¢V&Æ—6‚v—D‡V"&VÆV6P¢W6W3¢6ögG&÷2ö7F–öâÖv‚×&VÆV6Tc ¢Vçc ¢t•D…T%õDô´Tã¢G·²6V7&WG2ät•D…T%õDô´Tâ×Ğ¢v—Fƒ ¢FuöæÖS¢cã2ãBÖ6†GFW&&÷‚âG·²v—F‡V"ç'VåöçVÖ&W"×Ğ¢æÖS¢Ö&ÖÆFREE26†GFW&&÷‚cã2ãB„'V–ÆB2G·²v—F‡V"ç'VåöçVÖ&W"×Ò¢vVæW&FU÷&VÆV6Uöæ÷FW3¢G'VP¢f–ÆW3¢À¢&VÆV6RÖ'F–f7G2öÖ&ÖÆFRÖ6†GFW&&÷‚ÖfG&ö–B×&VÆV6Ræ°¢&VÆV6RÖ'F–f7G2öÖ&ÖÆFRÖ6†GFW&&÷‚×Æ’×&VÆV6Ræ² ¢&VÆV6RÖ'F–f7G2õ4„#Se5TÕ2çG‡@ ¢ÒæÖS¢67'V"FV×÷&'’¶W—7F÷&W0¢–c¢Çv—2‚¢6†VÆÃ¢&6€¢'Vã¢À¢&ÒÖb"E%TääU%õDTÕ÷WÆöBæ¦·2""E%TääU%õDTÕöF—7Bæ¦·2"¶W—7F÷&Rç&÷W'F–W0
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: v1.3.4-chatterbox.${{ github.run_number }}
+          name: Marmalade TTS Chatterbox v1.3.4 (Build #${{ github.run_number }})
+          generate_release_notes: true
+          files: |
+            release-artifacts/marmalade-chatterbox-fdroid-release.apk
+            release-artifacts/marmalade-chatterbox-play-release.apk
+            release-artifacts/SHA256SUMS.txt
+
+      - name: Scrub temporary keystores
+        if: always()
+        shell: bash
+        run: |
+          rm -f "$RUNNER_TEMP/upload.jks" "$RUNNER_TEMP/dist.jks" keystore.properties

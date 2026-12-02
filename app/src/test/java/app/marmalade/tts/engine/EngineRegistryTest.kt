@@ -126,8 +126,7 @@ class EngineRegistryTest {
     fun `engine classes name themselves after their catalogs`() {
         // The registry keys instances by TtsEngine.engineName; a drift here
         // would silently route every request for that engine to Kokoro.
-        assertEquals(
-o,KokoroDirectVoiceCatalog.ENGINE, KokoroDirectEngine.ENGINE_NAME)
+        assertEquals(KokoroDirectVoiceCatalog.ENGINE, KokoroDirectEngine.ENGINE_NAME)
         assertEquals(KittenDirectVoiceCatalog.ENGINE, KittenDirectEngine.ENGINE_NAME)
         assertEquals(PocketVoiceCatalog.ENGINE, PocketEngine.ENGINE_NAME)
         assertEquals(VitsVoiceCatalog.ENGINE, VitsDirectEngine.ENGINE_NAME)
