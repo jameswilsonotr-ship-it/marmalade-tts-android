@@ -210,26 +210,42 @@ class EngineCatalogTest {
     @Test
     fun everyArchiveUrlIsHttps() {
         for (engine in EngineCatalog.all) {
-            assertTrue(
-                "archive url for ${engine.name} must be HTTPS, was '${engine.archive.url}'",
-                engine.archive.url.startsWith("https://"),
-            )
+            if (engine.archive.remoteFiles.isEmpty()) {
+                assertTrue(
+                    "archive url for ${engine.name} must be HTTPS, was '${engine.archive.url}'",
+                    engine.archive.url.startsWith("https://"),
+                )
+            } else {
+                for (rf in engine.archive.remoteFiles) {
+                    assertTrue(
+                        "remoteFile url for ${engine.name}/${rf.relativePath} must be HTTPS, was '${rf.url}'",
+                        rf.url.startsWith("https://"),
+                    )
+                }
+            }
         }
     }
 
     @Test
     fun everyArchiveShaIs64HexLowercase() {
         for (engine in EngineCatalog.all) {
-            val sha = engine.archive.sha256
-            assertEquals(
-                "${engine.name}: sha256 must be 64 hex chars, was '$sha'",
-                64,
-                sha.length,
-            )
-            assertTrue(
-                "${engine.name}: sha256 must be lowercase hex, was '$sha'",
-                sha.all { it in '0'..'9' || it in 'a'..'f' },
-            )
+            if (engine.archive.remoteFiles.isEmpty()) {
+                val sha = engine.archive.sha256
+                assertEquals(
+                    "${engine.name}: sha256 must be 64 hex chars, was '$sha'",
+                    64,
+                    sha.length,
+                )
+                assertTrue(
+                    "${engine.name}: sha256 must be lowercase hex, was '$sha'",
+                    sha.all { it in '0'..'9' || it in 'a'..'f' },
+                )
+            } else {
+                assertTrue(
+                    "${engine.name}: multi-file engine must have remote: effectiveMetaKey",
+                    engine.archive.effectiveMetaKey().startsWith("remote:"),
+                )
+            }
         }
     }
 
@@ -525,4 +541,3 @@ class EngineCatalogTest {
         }
     }
 }
-
