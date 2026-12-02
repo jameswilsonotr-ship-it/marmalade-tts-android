@@ -42,7 +42,11 @@ jobs:
           profile: pixel_6
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: |
-            APK_PATH=$(find app/build/outputs/apk -name "*.apk" | head -n 1)
+            APK_PATH=$(find "$GITHUB_WORKSPACE/app/build/outputs/apk" -name "*.apk" | head -n 1)
+            if [ -z "$APK_PATH" ]; then
+              ls -laR "$GITHUB_WORKSPACE/app/build/outputs/apk" || true
+              exit 1
+            fi
             echo "Installing $APK_PATH"
             adb install -r "$APK_PATH"
             adb logcat -c
