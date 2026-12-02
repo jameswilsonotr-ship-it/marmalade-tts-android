@@ -7,8 +7,7 @@ import app.marmalade.tts.audio.SpeechPlayer
 import app.marmalade.tts.data.SettingsRepository
 import app.marmalade.tts.service.KeepaliveCoordinator
 import app.marmalade.tts.service.KeepaliveMode
-import androidx.compose.ui.theme.ThemePreset
-from app.marmalade.tts.ui.theme.ThemePreset
+import app.marmalade.tts.ui.theme.ThemePreset
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,17 +21,17 @@ import kotlinx.coroutines.launch
 // -----------------------------------------------------------------------------
 //   SettingsScreen
 //     │
-//     ☜── themePreset      ☗─────── SettingsViewModel.themePreset
+//     ├── themePreset      ◄────── SettingsViewModel.themePreset
 //     │                                ▲
 //     │                                │ map { ThemePreset.fromString(it) }
 //     │                          SettingsRepository.themePreset (Flow<String>)
 //     │
-//     ☜── themeMode        ☗─────── SettingsViewModel.themeMode
+//     ├── themeMode        ◄────── SettingsViewModel.themeMode
 //     │                                ▲
 //     │                          SettingsRepository.themeMode (Flow<String>)
 //     │
 //     └── actions ──► setThemePreset(ThemePreset)
-//                       setThemeMode(String)
+//                     setThemeMode(String)
 //                          │
 //                          ▼
 //                     SettingsRepository.set...(value)  (DataStore round-trip)
