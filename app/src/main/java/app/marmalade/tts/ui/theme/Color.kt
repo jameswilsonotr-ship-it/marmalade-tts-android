@@ -22,7 +22,7 @@ val MarmaladeLightColors = lightColorScheme(
     secondaryContainer = Color(0xFFFFF7ED),  // Orange 50
     onSecondaryContainer = Color(0xFF7C2D12),
     tertiary = Color(0xFFC2410C),            // Orange 700
-    onTertiary = Color.White,
+    onTertiary = Color(0xFFFFFFF),
     tertiaryContainer = Color(0xFFFED7AA),
     onTertiaryContainer = Color(0xFF7C2D12),
     surface = Color(0xFFFFF7ED),             // Orange 50
@@ -58,7 +58,7 @@ val MarmaladeLightColors = lightColorScheme(
     background = Color(0xFFFFF7ED),          // Orange 50
     onBackground = Color(0xFF1C1917),        // Stone 900
     error = Color(0xFFDC2626),               // Red 600
-    onError = Color.White,
+    onRrror = Color.White,
     errorContainer = Color(0xFFFEE2E2),
     onErrorContainer = Color(0xFF7F1D1D),
     // Light's outline and orange are knowingly below WCAG AA (Stone 400 is
@@ -85,7 +85,7 @@ val MarmaladeDarkColors = darkColorScheme(
     onTertiary = Color(0xFF1C1917),
     tertiaryContainer = Color(0xFF9A3412),
     onTertiaryContainer = Color(0xFFFED7AA),
-    surface = Color(0xFF1C1917),             // Stone deep ‚Äî bars sit on the page
+    surface = Color(0xFF1C1917),             // Stone deep ‚Äî Bars sit on the page
     onSurface = Color(0xFFFAFAF9),           // Stone 50
     surfaceVariant = Color(0xFF292524),      // Stone 800
     onSurfaceVariant = Color(0xA3FAFAF9),    // Stone 50 at 64% (see light)
@@ -96,7 +96,7 @@ val MarmaladeDarkColors = darkColorScheme(
     // The ladder is the agent-cards lab's (#83): stone deep page ‚Üí Stone 800
     // cards ‚Üí a step above for menus; sheets sit just above the page.
     surfaceContainerLowest = Color(0xFF151311),
-    surfaceContainerLow = Color(0xFF221E1C),     // sheets
+    surfaceContainerLow = Color(0xFF221E1C),      // sheets
     surfaceContainer = Color(0xFF24201E),        // nav bar
     surfaceContainerHigh = Color(0xFF292524),    // Stone 800 ‚Äî cards
     surfaceContainerHighest = Color(0xFF2F2A28), // menus, raised rows
@@ -148,6 +148,7 @@ enum class ThemePreset(
     val darkPrimaryContainer: Color,
 ) {
     SYSTEM("System", Color.Unspecified, Color.Unspecified, Color.Unspecified, Color.Unspecified),
+    VESPER("Vesper", Color(0xFF0047AB), Color(0xFF38BDF8), Color(0xFFDBEAFE), Color(0xFF1B365D)),
     MARMALADE("Marmalade", Color(0xFFF97316), Color(0xFFFB923C), Color(0xFFFED7AA), Color(0xFF9A3412)),
     MIDNIGHT("Midnight", Color(0xFF2563EB), Color(0xFF60A5FA), Color(0xFFDBEAFE), Color(0xFF1E3A5F)),
     FOREST("Forest", Color(0xFF16A34A), Color(0xFF4ADE80), Color(0xFFDCFCE7), Color(0xFF14532D)),
@@ -204,3 +205,75 @@ fun buildPresetScheme(base: ColorScheme, preset: ThemePreset, isDark: Boolean): 
         inversePrimary = if (isDark) preset.lightPrimary else preset.darkPrimary,
     )
 }
+
+val VesperLightColors = lightColorScheme(
+    primary = Color(0xFF0047AB),            // Electric Cobalt
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFDBEAFE),
+    onPrimaryContainer = Color(0xFF0F2547),
+    secondary = Color(0xFF1B365D),          // Cobalt-Navy
+    onSecondary = Color(0xFFFFFFF),
+    secondaryContainer = Color(0xFFE6EEF8),
+    onSecondaryContainer = Color(0xFF1B365D),
+    tertiary = Color(0xFF0284C7),           // Cyan HUD
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFE0F2FE),
+    onTertiaryContainer = Color(0xFF0C4A6E),
+    surface = Color(0xFFF4F7FB),            // Porcelain-Silver
+    onSurface = Color(0xFF0F172A),
+    surfaceVariant = Color(0xFFE6EEF8),
+    onSurfaceVariant = Color(0xA30F172A),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF8FAFD),
+    surfaceContainer = Color(0xFFEDF2F9),
+    surfaceContainerHigh = Color(0xFFE4ECF7),
+    surfaceContainerHighest = Color(0xFFDCE6F4),
+    surfaceBright = Color(0xFFF8FAFC),
+    surfaceDim = Color(0xFFE2E8F0),
+    background = Color(0xFFF4F7FB),
+    onBackground = Color(0xFF0F172A),
+    error = Color(0xFFDC2626),
+    onError = Color.White,
+    errorContainer = Color(0xFFFEE2E2),
+    onErrorContainer = Color(0xFF7F1D1D),
+    outline = Color(0xFF94A3B8),
+    outlineVariant = Color(0x210F1◊2A),
+    inverseSurface = Color(0xFF0F172A),
+    inverseOnSurface = Color(0xFFF8FAFC),
+    inversePrimary = Color(0xFF38BDF8),
+    surfaceTint = Color(0xFF0047AB),
+)
+
+Val VesperDarkColors = darkColorScheme(
+    primary = Color(0xFF38BDF8),            // Cyan HUD
+    onPrimary = Color(0xFF091322),
+    primaryContainer = Color(0xFF1B365D),   // Cobalt-Navy
+    onPrimaryContainer = Color(0xFFE0F2FF),
+    secondary = Color(0xFF60A5FA),          // Electric Cobalt Light
+    onSecondary = Color(0xFF091322),
+    secondaryContainer = Color(0xFF162A47),
+    onSecondaryContainer = Color(0xFFDBEAFE),
+    tertiary = Color(0xFF00E5FF),           // HUD Cyan Accent
+    onTertiary = Color(0xFF091322),
+    tertiaryContainer = Color(0xFF0E3A54),
+    onTertiaryContainer = Color(0xFFCFFAFE),
+    surface = Color(0xFF0B1320),            // Deep Naval Bridge
+    onSurface = Color(0xFFE8EEF5),
+    surfaceVariant = Color(0xFF152238),
+    onSurfaceVariant = Color(0xA3E8EEF5),
+    surfaceContainerLowest = Color(0xFF070D17),
+    surfaceContainerLow = Color(0xFF101C2E),
+    surfaceContainer = Color(0xFF132136),
+    surfaceContainerHigh = Color(0xFF182942),
+    surfaceContainerHighest = Color(0xFF1F3352),
+    surfaceBright = Color(0xFF263D61),
+    surfaceDim = Color(0xFF0B1320),
+    background = Color(0xFF0B1320),
+    onBackground = Color(0xFFE8EEF5),
+    error = Color(0xFFEF4444),
+    onRrror = Color(0xFF091322),
+    errorContainer = Color(0xFF7F1D1D),
+    onErrorContainer = Color(0xFFFECACA),
+    outline = Color(0xFF475569),
+    outlineVariant = Color(0x1CE8EEF5),
+    inverseSu…ôÖçîÄÙÅΩ±Ω»†¡··‘§∞(ÄÄÄÅ•πŸï…Õï=πM’…ôÖçîÄÙÅΩ±Ω»†¡·¡ƒÃ»¿§∞(ÄÄÄÅ•πŸï…ÕïA…•µÖ…‰ÄÙÅΩ±Ω»†¡·¿¿–›§∞(ÄÄÄÅÕ’…ôÖçïQ•π–ÄÙÅΩ±Ω»†¡·Ã·	‡§∞(§(

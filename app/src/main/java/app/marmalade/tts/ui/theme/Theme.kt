@@ -76,6 +76,7 @@ fun MarmaladeTtsTheme(
                     baseScheme
                 }
             }
+            ThemePreset.VESPER -> if (darkTheme) VesperDarkColors else VesperLightColors
             ThemePreset.MARMALADE -> baseScheme
             else -> buildPresetScheme(baseScheme, themePreset, darkTheme)
         }
@@ -86,6 +87,7 @@ fun MarmaladeTtsTheme(
         // #F97316 light / Cream #FFEDD5 dark. SYSTEM pre-12 falls back to
         // the Marmalade scheme, so it gets the brand tokens too on the
         // dynamic-color path below only when Material You is active.
+        ThemePreset.VESPER -> if (darkTheme) Color(0xFF38BDF8) else Color(0xFF0047AB)
         ThemePreset.MARMALADE -> if (darkTheme) Color(0xFFFFEDD5) else Color(0xFFF97316)
         ThemePreset.SYSTEM ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
