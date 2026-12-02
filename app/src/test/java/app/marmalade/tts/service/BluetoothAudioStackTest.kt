@@ -1,7 +1,7 @@
 package app.marmalade.tts.service
 
 import android.media.AudioAttributes
-import app.marmalade.tts.playback.PlaybackHorizon
+import app.marmalade.tts.engine.PlaybackHorizon
 import app.marmalade.tts.playback.StartPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -12,11 +12,6 @@ import org.robolectric.annotation.Config
 
 /**
  * Suite 1: Bluetooth & Audio Stack Unit Tests.
- *
- * Covers A2DP / SCO audio routing attributes, frame-aligned quarter-second
- * AudioTrack buffer sizing across all Marmalade engine sample rates (including
- * 24 kHz Chatterbox), and playback horizon / pre-roll guards for Bluetooth
- * link latency.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -45,13 +40,14 @@ class BluetoothAudioStackTest {
 
     @Test
     fun chatterbox24KhzQuarterSecondBufferMatches12000Bytes() {
-        // 24,000 samples/sec * 0.25s * 2 bytes = 12,000 bytes
         assertEquals(12_000, AudioTrackOutput.quarterSecondBufferBytes(24_000))
     }
 
     @Test
     fun playbackHorizonAndStartPolicySupportBufferedBluetoothStart() {
-        assertTrue(PlaybackHorizon.HORIZON_MS > 0L)
-        assertTrue(StartPolicy.MIN_PREROLL_MS >= 0L)
+        val horizon = PlaybackHorizon()
+        assertEquals(0L, horizon.remainingMs())
+        assertEquals(0.9, StartPolicy.REALTIME_MARGIN, 0.0001)
+        assertEquals(2, StartPolicy.MAX_HOLD_CHUNKS)
     }
 }

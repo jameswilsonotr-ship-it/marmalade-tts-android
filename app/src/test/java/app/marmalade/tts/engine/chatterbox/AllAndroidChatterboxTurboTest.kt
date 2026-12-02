@@ -26,7 +26,7 @@ class AllAndroidChatterboxTurboTest {
 
     @Test
     fun turboVoicesAreIsolatedFromStandardVoices() {
-        val turboVoices = ChatterboxVoiceCatalog.voicesForEngine(ChatterboxVoiceCatalog.TURBO_ENGINE)
+        val turboVoices = ChatterboxVoiceCatalog.turboVoices
         assertTrue(turboVoices.isNotEmpty())
         assertFalse(turboVoices.any { it.engine == ChatterboxVoiceCatalog.ENGINE })
     }

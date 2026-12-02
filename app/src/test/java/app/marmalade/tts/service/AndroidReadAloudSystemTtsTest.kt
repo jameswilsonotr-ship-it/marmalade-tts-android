@@ -2,7 +2,6 @@ package app.marmalade.tts.service
 
 import app.marmalade.tts.data.ChatterboxVoiceCatalog
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -21,7 +20,8 @@ class AndroidReadAloudSystemTtsTest {
     }
 
     @Test
-    fun ttsLocalesContainsEnglishForReadAloudRouting() {
-        assertTrue(TtsLocales.ALL.isNotEmpty())
+    fun ttsLocalesSupportsEnglishForReadAloudRouting() {
+        assertEquals("en", TtsLocales.BASELINE_LANGUAGE)
+        assertEquals("eng-USA", TtsLocales.bcp47ToTtsTag("en-US"))
     }
 }
