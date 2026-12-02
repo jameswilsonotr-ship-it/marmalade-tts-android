@@ -184,7 +184,7 @@ open class SettingsRepository internal constructor(
      * the default for new installs.
      */
     open val themePreset: Flow<String> = dataStore.data.map { prefs ->
-        prefs[KEY_THEME_PRESET] ?: ThemePreset.MARMALADE.name
+        prefs[KEY_THEME_PRESET] ?: ThemePreset.VESPER.name
     }
 
     /** Persists [value] (a [ThemePreset.name]) as the new theme preset. */
