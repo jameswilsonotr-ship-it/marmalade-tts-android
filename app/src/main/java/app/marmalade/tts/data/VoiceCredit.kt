@@ -57,6 +57,7 @@ object VoiceCredits {
         VitsVoiceCatalog.ENGINE ->
             VitsVoiceCatalog.packIdOf(voice.id)?.let { VoicePackCatalog.byId(it) }?.credit
         KokoroGermanVoiceCatalog.ENGINE -> KokoroGermanVoiceCatalog.CREDIT
+        ChatterboxVoiceCatalog.ENGINE, ChatterboxVoiceCatalog.TURBO_ENGINE -> ChatterboxVoiceCatalog.CREDIT
         else -> null
     }
 }

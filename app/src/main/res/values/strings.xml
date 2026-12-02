@@ -2,4 +2,10 @@
 <resources>
     <string name="app_name">Marmalade TTS</string>
     <string name="share_to_marmalade_tts">Speak with Marmalade</string>
+    <string name="engine_chatterbox_tagline">Expressive zero-shot 4-session Chatterbox ONNX voice.</string>
+    <string name="engine_chatterbox_desc">Chatterbox ONNX (Q4F16) runs Resemble AI’s 4-component autoregressive speech model on-device via ONNX Runtime. High expressiveness at 24 kHz.</string>
+    <string name="engine_chatterbox_license">MIT model weights and tokenizer (Resemble AI / onnx-community) + MIT ONNX Runtime. No GPL components.</string>
+    <string name="engine_chatterbox_turbo_tagline">Faster 350M Chatterbox Turbo with paralinguistic tags.</string>
+    <string name="engine_chatterbox_turbo_desc">Chatterbox Turbo 350M (Q4F16) is a compact, faster 4-component ONNX voice model supporting expressive tags such as [laugh], [chuckle], and [sigh] at 24 kHz.</string>
+    <string name="engine_chatterbox_turbo_license">MIT model weights and tokenizer (Resemble AI) + MIT ONNX Runtime. No GPL components.</string>
 </resources>
