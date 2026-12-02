@@ -53,6 +53,8 @@ class EngineCatalogTest {
                 // Developer-only while the pack UI is built out; pack-based,
                 // so its archive/sizes mirror its default voice pack.
                 "vits-marmalade-v1",
+                "chatterbox-onnx",
+                "chatterbox-turbo-onnx",
             ),
             EngineCatalog.all.map { it.name },
         )
@@ -72,6 +74,8 @@ class EngineCatalogTest {
                 "pocket-tts-en-v2026_04" to "Pocket TTS",
                 "pocket-tts-en-v2026_04-dev" to "Pocket TTS Clean",
                 "vits-marmalade-v1" to "VITS Marmalade",
+                "chatterbox-onnx" to "Chatterbox ONNX",
+                "chatterbox-turbo-onnx" to "Chatterbox Turbo",
             ),
             EngineCatalog.all.associate { it.name to it.displayName },
         )
@@ -302,7 +306,7 @@ class EngineCatalogTest {
         // has no GPL components, so it's exempt — and its licenseSummary
         // must explicitly state "no GPL" so users can see the difference.
         // Both Pocket variants (prod + clean-room dev) share the GPL-free payload.
-        val pocketEngines = setOf("pocket-tts-en-v2026_04", "pocket-tts-en-v2026_04-dev")
+        val pocketEngines = setOf("pocket-tts-en-v2026_04", "pocket-tts-en-v2026_04-dev", "chatterbox-onnx", "chatterbox-turbo-onnx")
         val gplEngines = EngineCatalog.all.filter { it.name !in pocketEngines }
         for (engine in gplEngines) {
             val summary = resources.getString(engine.licenseSummaryRes)
@@ -453,6 +457,8 @@ class EngineCatalogTest {
             "kokoro-de-v1_0" to QualityGrade.EXCELLENT,
             "kitten-direct-v0_8" to QualityGrade.GOOD,
             "vits-marmalade-v1" to QualityGrade.BASIC,
+            "chatterbox-onnx" to QualityGrade.EXCELLENT,
+            "chatterbox-turbo-onnx" to QualityGrade.EXCELLENT,
         )
         assertEquals(expected, EngineCatalog.all.associate { it.name to it.quality })
         // Pocket and Kokoro fill the meter; Kitten is one below, VITS two.

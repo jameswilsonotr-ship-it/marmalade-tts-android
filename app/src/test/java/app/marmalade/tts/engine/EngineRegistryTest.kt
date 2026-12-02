@@ -1,5 +1,6 @@
 package app.marmalade.tts.engine
 
+import app.marmalade.tts.data.ChatterboxVoiceCatalog
 import app.marmalade.tts.data.CloudApiVoiceCatalog
 import app.marmalade.tts.data.KittenDirectVoiceCatalog
 import app.marmalade.tts.data.KokoroDirectVoiceCatalog
@@ -55,6 +56,8 @@ class EngineRegistryTest {
             PocketDevVoiceCatalog.ENGINE,
             VitsVoiceCatalog.ENGINE,
             CloudApiVoiceCatalog.ENGINE,
+            ChatterboxVoiceCatalog.ENGINE,
+            ChatterboxVoiceCatalog.TURBO_ENGINE,
         )
         for (engine in engines) {
             assertEquals(engine, EngineRegistry.knownEngineOrDefault(engine))
@@ -112,6 +115,8 @@ class EngineRegistryTest {
                 KittenDirectVoiceCatalog.ENGINE,
                 PocketVoiceCatalog.ENGINE,
                 VitsVoiceCatalog.ENGINE,
+                ChatterboxVoiceCatalog.ENGINE,
+                ChatterboxVoiceCatalog.TURBO_ENGINE,
             ),
             registry.warmable.map { it.engineName },
         )

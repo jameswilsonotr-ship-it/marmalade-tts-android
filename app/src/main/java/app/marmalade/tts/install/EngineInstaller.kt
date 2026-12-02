@@ -905,6 +905,19 @@ open class EngineInstaller @Inject constructor(
         // disk usage during an update (old engine + new scratch); the win is
         // that an aborted update on flaky wifi never leaves the user with no
         // engine at all.
+        if (archive.remoteFiles.isNotEmpty()) {
+            return runRemoteFilesInstall(
+                stateKey = stateKey,
+                engineName = engineName,
+                label = label,
+                archive = archive,
+                finalDir = finalDir,
+                scratchDir = scratchDir,
+                onProgress = onProgress,
+                verify = verify,
+            )
+        }
+
         if (scratchDir.exists()) scratchDir.deleteRecursively()
         scratchDir.mkdirs()
         archiveTmp.parentFile?.mkdirs()
@@ -1475,7 +1488,7 @@ open class EngineInstaller @Inject constructor(
                         val outFile = File(destDir, relPath)
                         val outCanonical = outFile.canonicalPath
                         // Zip-slip: refuse any entry whose canonical path
-                        // lands outside destDir. catches `../../etc/passwd`-
+                        // lands outside destDir. catches `parent-directory`-
                         // style escapes in adversarial archives.
                         if (!outCanonical.startsWith(destCanonical + File.separator) &&
                             outCanonical != destCanonical
@@ -1534,6 +1547,10 @@ open class EngineInstaller @Inject constructor(
         // otherwise return Installed and hide the available update.
         val outdated = checkInstallMeta(descriptor.archive, dir)
         if (outdated != null) return outdated
+
+        if (descriptor.archive.remoteFiles.isNotEmpty()) {
+            return verifyRemoteFilesLayout(descriptor.archive.remoteFiles, dir)
+        }
 
         return when (descriptor.name) {
             "pocket-tts-en-v2026_04"   -> verifyPocketLayout(dir, PocketVoiceCatalog.voices)
@@ -1774,9 +1791,135 @@ open class EngineInstaller @Inject constructor(
      * missing meta and surface InstallState.Outdated until the user
      * re-installs.
      */
+    private fun runRemoteFilesInstall(
+        stateKey: String,
+        engineName: String,
+        label: String,
+        archive: EngineArchive,
+        finalDir: File,
+        scratchDir: File,
+        onProgress: (InstallState.Downloading) -> Unit,
+        verify: (File) -> InstallState,
+    ): Result<Unit> {
+        val sf = stateFlow(stateKey)
+        if (scratchDir.exists()) scratchDir.deleteRecursively()
+        scratchDir.mkdirs()
+
+        return try {
+            val totalBytes = archive.remoteFiles.sumOf { it.sizeBytes }.takeIf { it > 0L } ?: archive.sizeBytes
+            val needed = totalBytes + FREE_SPACE_MARGIN_BYTES
+            val available = usableSpaceBytes(scratchDir.parentFile ?: filesDir.get())
+            if (available < needed) {
+                throw InstallException(InstallFailure.NO_SPACE, NO_SPACE_MESSAGE)
+            }
+
+            val scratchCanonical = scratchDir.canonicalPath
+            val emitThreshold = maxOf(totalBytes / 100L, PROGRESS_MIN_BYTES)
+            var cumulativeBytes = 0L
+            var bytesSinceEmit = 0L
+
+            val initial = InstallState.Downloading(
+                bytesFetched = 0L,
+                totalBytes = totalBytes,
+                currentFile = archive.remoteFiles.first().relativePath,
+            )
+            sf.value = initial
+            onProgress(initial)
+
+            for (remoteFile in archive.remoteFiles) {
+                val outFile = File(scratchDir, remoteFile.relativePath)
+                val outCanonical = outFile.canonicalPath
+                if (!outCanonical.startsWith(scratchCanonical + File.separator) &&
+                    outCanonical != scratchCanonical
+                ) {
+                    throw IOException("Remote file escapes scratch directory: ${remoteFile.relativePath}")
+                }
+                outFile.parentFile?.mkdirs()
+
+                httpFetcher.open(remoteFile.url).use { input ->
+                    outFile.outputStream().use { output ->
+                        val buf = ByteArray(BUFFER_SIZE)
+                        while (true) {
+                            val read = input.read(buf)
+                            if (read == -1) break
+                            output.write(buf, 0, read)
+                            cumulativeBytes += read
+                            bytesSinceEmit += read
+                            if (bytesSinceEmit >= emitThreshold) {
+                                val update = InstallState.Downloading(
+                                    bytesFetched = cumulativeBytes,
+                                    totalBytes = totalBytes,
+                                    currentFile = remoteFile.relativePath,
+                                )
+                                sf.value = update
+                                onProgress(update)
+                                bytesSinceEmit = 0L
+                            }
+                        }
+                    }
+                }
+                val fileDone = InstallState.Downloading(
+                    bytesFetched = cumulativeBytes,
+                    totalBytes = totalBytes,
+                    currentFile = remoteFile.relativePath,
+                )
+                sf.value = fileDone
+                onProgress(fileDone)
+            }
+
+            if (finalDir.exists()) {
+                try {
+                    engineHandle.release(engineName)
+                } catch (_: Throwable) {
+                }
+                finalDir.deleteRecursively()
+            }
+            if (!scratchDir.renameTo(finalDir)) {
+                throw IOException(
+                    "Could not rename ${scratchDir.absolutePath} to ${finalDir.absolutePath}",
+                )
+            }
+
+            writeInstallMeta(finalDir, archive)
+
+            val verified = verify(finalDir)
+            if (verified is InstallState.Corrupt) {
+                finalDir.deleteRecursively()
+                throw IOException(
+                    "Post-install verification failed for $label: missing required files",
+                )
+            }
+
+            sf.value = InstallState.Installed
+            Result.success(Unit)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Multi-file install of $label failed", t)
+            if (scratchDir.exists()) scratchDir.deleteRecursively()
+            val error: IOException = when {
+                t is InstallException -> t
+                t.isOutOfSpace() -> InstallException(InstallFailure.NO_SPACE, NO_SPACE_MESSAGE, t)
+                t is IOException -> t
+                else -> IOException(t)
+            }
+            sf.value = InstallState.Failed(
+                reason = error.message ?: t::class.java.simpleName,
+                failure = (error as? InstallException)?.failure,
+            )
+            Result.failure(error)
+        }
+    }
+
+    private fun verifyRemoteFilesLayout(remoteFiles: List<RemoteModelFile>, dir: File): InstallState {
+        for (rf in remoteFiles) {
+            val f = File(dir, rf.relativePath)
+            if (!f.isFile || f.length() == 0L) return InstallState.Corrupt
+        }
+        return InstallState.Installed
+    }
+
     private fun writeInstallMeta(dir: File, archive: EngineArchive) {
         val meta = org.json.JSONObject().apply {
-            put("archive_sha256", archive.sha256)
+            put("archive_sha256", archive.effectiveMetaKey())
             put("archive_url", archive.url)
         }
         try {
@@ -1808,7 +1951,7 @@ open class EngineInstaller @Inject constructor(
      */
     private fun checkInstallMeta(archive: EngineArchive, dir: File): InstallState? {
         val metaFile = File(dir, INSTALL_META_FILENAME)
-        val expected = archive.sha256
+        val expected = archive.effectiveMetaKey()
         if (!metaFile.isFile) {
             writeInstallMeta(dir, archive)
             return null

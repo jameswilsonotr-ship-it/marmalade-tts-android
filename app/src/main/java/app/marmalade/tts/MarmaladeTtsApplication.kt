@@ -5,6 +5,7 @@ import android.util.Log
 import app.marmalade.tts.data.cloud.CloudProviderStore
 import app.marmalade.tts.data.PocketDevVoiceCatalog
 import app.marmalade.tts.engine.BuildTypeEngines
+import app.marmalade.tts.data.ChatterboxVoiceCatalog
 import app.marmalade.tts.data.VitsVoiceCatalog
 import app.marmalade.tts.data.PocketVoiceCatalog
 import app.marmalade.tts.data.KittenDirectVoiceCatalog
@@ -183,6 +184,7 @@ class MarmaladeTtsApplication : Application() {
                 dao.upsertAll(PocketVoiceCatalog.voices)
                 dao.upsertAll(PocketDevVoiceCatalog.voices)
                 dao.upsertAll(VitsVoiceCatalog.voices)
+                dao.upsertAll(ChatterboxVoiceCatalog.voices)
                 // Built-in effects. REPLACE-on-conflict refreshes them on each
                 // bump; user-created effects (other ids) are untouched, and
                 // built-ins are read-only in the UI so this can't clobber user
@@ -434,6 +436,6 @@ class MarmaladeTtsApplication : Application() {
          *    and system-TTS clients keep working; an installed pack's row is
          *    this same catalog row, so it is renamed too.
          */
-        const val CATALOG_VERSION: Int = 42
+        const val CATALOG_VERSION: Int = 43
     }
 }

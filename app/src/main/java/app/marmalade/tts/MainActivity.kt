@@ -6,7 +6,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
@@ -58,7 +57,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val rootVm: AppRootViewModel = viewModel()
             val preset by rootVm.themePreset.collectAsStateWithLifecycle(
-                initialValue = ThemePreset.MARMALADE,
+                initialValue = ThemePreset.VESPER,
             )
             val themeMode by rootVm.themeMode.collectAsStateWithLifecycle(initialValue = "system")
             val systemDark = isSystemInDarkTheme()

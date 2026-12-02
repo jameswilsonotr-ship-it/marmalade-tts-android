@@ -135,6 +135,8 @@ object EngineProfiles {
         "pocket-tts-en-v2026_04" to POCKET_DEFAULTS,
         // Developer-only clean-room Pocket engine — same profile as production Pocket.
         "pocket-tts-en-v2026_04-dev" to POCKET_DEFAULTS,
+        "chatterbox-onnx" to POCKET_DEFAULTS,
+        "chatterbox-turbo-onnx" to POCKET_DEFAULTS,
         // VITS Marmalade: the checkpoints normalize nothing upstream — espeak
         // gets the text as-is — so every rule applies, same as Kitten
         // (including the espeak heteronym/respell fixups).

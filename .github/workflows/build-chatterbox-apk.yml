@@ -1,0 +1,305 @@
+name: Build Chatterbox APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+jobs:
+  build:
+    name: Test & Build Chatterbox APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 17 (Temurin) with Gradle cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Provision Android SDK, NDK r26d & CMake 3.22.1
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SDK_ROOT="/usr/local/lib/android/sdk"
+          sudo mkdir -p "$SDK_ROOT"
+          if [ ! -w "$SDK_ROOT" ]; then
+            sudo chown -R "$(id -u):$(id -g)" "$SDK_ROOT"
+          fi
+
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+
+          CMDLINE_BIN="$SDK_ROOT/cmdline-tools/latest/bin"
+          if [ ! -x "$CMDLINE_BIN/sdkmanager" ]; then
+            echo "cmdline-tools missing at $CMDLINE_BIN; resolving latest archive from repository2-1.xml..."
+            REPO_XML_URL="https://dl.google.com/android/repository/repository2-1.xml"
+            TMP_SDK_DIR="$(mktemp -d)"
+            curl -fsSL --retry 3 --retry-delay 3 "$REPO_XML_URL" -o "$TMP_SDK_DIR/repository2-1.xml"
+
+            CMDLINE_ZIP="$(python3 -c '
+          import re, sys, xml.etree.ElementTree as ET
+          data = open(sys.argv[1], "rb").read()
+          found = ""
+          try:
+              for pkg in ET.fromstring(data).iter():
+                  if pkg.tag.endswith("remotePackage") and pkg.attrib.get("path") == "cmdline-tools;latest":
+                      for arch in pkg.iter():
+                          if arch.tag.endswith("archive"):
+                              os_el = [e.text for e in arch.iter() if e.tag.endswith("host-os")]
+                              urls = [e.text for e in arch.iter() if e.tag.endswith("url") and e.text and "commandlinetools-linux-" in e.text]
+                              if "linux" in os_el and urls:
+                                  found = urls[0].strip()
+                                  break
+                  if found:
+                      break
+          except Exception:
+              pass
+          if not found:
+              m = re.findall(r"commandlinetools-linux-[0-9]+_latest\.zip", data.decode("utf-8", "ignore"))
+              found = m[0] if m else ""
+          print(found)
+          ' "$TMP_SDK_DIR/repository2-1.xml")"
+
+            if [ -z "$CMDLINE_ZIP" ]; then
+              echo "::error::Unable to resolve commandlinetools-linux-*_latest.zip from $REPO_XML_URL"
+              rm -rf "$TMP_SDK_DIR"
+              exit 1
+            fi
+
+            curl -fL --retry 3 --retry-delay 3 \
+              "https://dl.google.com/android/repository/${CMDLINE_ZIP}" \
+              -o "$TMP_SDK_DIR/cmdline-tools.zip"
+            unzip -q "$TMP_SDK_DIR/cmdline-tools.zip" -d "$TMP_SDK_DIR/extracted"
+            mkdir -p "$SDK_ROOT/cmdline-tools"
+            rm -rf "$SDK_ROOT/cmdline-tools/latest"
+            mv "$TMP_SDK_DIR/extracted/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+            rm -rf "$TMP_SDK_DIR"
+          fi
+
+          SDKMANAGER="$CMDLINE_BIN/sdkmanager"
+
+          write_sdk_licenses() {
+            mkdir -p "$SDK_ROOT/licenses"
+            printf '%s\n' \
+              "8933bad161af4178b1185d1a37fbf41ea5269c55" \
+              "d56f5187479451eabf01fb78af6dfcb131a6481e" \
+              "24333f8a63b6825ea9c5514f83c2829b004d1fee" \
+              "859f317696f67ef3d7f30a50a5560e7834b43903" \
+              > "$SDK_ROOT/licenses/android-sdk-license"
+            printf '%s\n' \
+              "84831b9409646a918e30573bab4c9c91346d8abd" \
+              "504667f4c0de7af1a06de9f4b1727b84351f2910" \
+              > "$SDK_ROOT/licenses/android-sdk-preview-license"
+          }
+
+          write_sdk_licenses
+
+          PACKAGES=(
+            "platform-tools"
+            "platforms;android-36"
+            "build-tools;36.0.0"
+            "ndk;26.3.11579264"
+            "cmake;3.22.1"
+          )
+
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" "${PACKAGES[@]}"
+          SDK_EXIT="${PIPESTATUS[1]}"
+          set -o pipefail
+          if [ "$SDK_EXIT" -ne 0 ]; then
+            echo "::error::sdkmanager package install failed with exit code $SDK_EXIT"
+            exit "$SDK_EXIT"
+          fi
+
+          write_sdk_licenses
+
+          test -d "$SDK_ROOT/platforms/android-36"
+          test -x "$SDK_ROOT/build-tools/36.0.0/apksigner"
+          test -d "$SDK_ROOT/ndk/26.3.11579264"
+
+          {
+            echo "ANDROID_HOME=$SDK_ROOT"
+            echo "ANDROID_SDK_ROOT=$SDK_ROOT"
+          } >> "$GITHUB_ENV"
+
+          {
+            echo "$SDK_ROOT/cmdline-tools/latest/bin"
+            echo "$SDK_ROOT/platform-tools"
+            echo "$SDK_ROOT/build-tools/36.0.0"
+          } >> "$GITHUB_PATH"
+
+      - name: Prepare keystores and keystore.properties
+        shell: bash
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          DIST_KEYSTORE_BASE64: ${{ secrets.DIST_KEYSTORE_BASE64 }}
+          DIST_KEYSTORE_PASSWORD: ${{ secrets.DIST_KEYSTORE_PASSWORD }}
+          DIST_KEY_PASSWORD: ${{ secrets.DIST_KEY_PASSWORD }}
+          DIST_KEY_ALIAS: ${{ secrets.DIST_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          umask 077
+
+          UPLOAD_KS="$RUNNER_TEMP/upload.jks"
+          DIST_KS="$RUNNER_TEMP/dist.jks"
+          rm -f "$UPLOAD_KS" "$DIST_KS"
+
+          if [ -n "$UPLOAD_KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "Restoring upload keystore from UPLOAD_KEYSTORE_BASE64 secret..."
+            printf '%s' "$UPLOAD_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$UPLOAD_KS"
+            keytool -list -keystore "$UPLOAD_KS" -storepass:env KEYSTORE_PASSWORD >/dev/null
+            RESOLVED_STORE_PASS="$KEYSTORE_PASSWORD"
+            RESOLVED_KEY_PASS="$KEY_PASSWORD"
+            RESOLVED_KEY_ALIAS="$KEY_ALIAS"
+          else
+            echo "::notice::UPLOAD_KEYSTORE_BASE64 secret not configured; generating fallback upload.jks via keytool."
+            EPHEMERAL_UPLOAD_PASS="$(openssl rand -hex 20)"
+            echo "::add-mask::${EPHEMERAL_UPLOAD_PASS}"
+            RESOLVED_STORE_PASS="$EPHEMERAL_UPLOAD_PASS"
+            RESOLVED_KEY_PASS="$EPHEMERAL_UPLOAD_PASS"
+            RESOLVED_KEY_ALIAS="upload"
+            keytool -genkeypair \
+              -keystore "$UPLOAD_KS" \
+              -storetype PKCS12 \
+              -alias "$RESOLVED_KEY_ALIAS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "$RESOLVED_STORE_PASS" \
+              -keypass "$RESOLVED_KEY_PASS" \
+              -dname "CN=Marmalade CI Upload,O=Marmalade,C=US"
+          fi
+
+          if [ -n "$DIST_KEYSTORE_BASE64" ] && [ -n "$DIST_KEYSTORE_PASSWORD" ] && [ -n "$DIST_KEY_PASSWORD" ] && [ -n "$DIST_KEY_ALIAS" ]; then
+            echo "Restoring dist keystore from DIST_KEYSTORE_BASE64 secret..."
+            printf '%s' "$DIST_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$DIST_KS"
+            keytool -list -keystore "$DIST_KS" -storepass:env DIST_KEYSTORE_PASSWORD >/dev/null
+            RESOLVED_DIST_STORE_PASS="$DIST_KEYSTORE_PASSWORD"
+            RESOLVED_DIST_KEY_PASS="$DIST_KEY_PASSWORD"
+            RESOLVED_DIST_KEY_ALIAS="$DIST_KEY_ALIAS"
+          else
+            echo "::notice::DIST_KEYSTORE_BASE64 secret not configured; generating fallback dist.jks via keytool."
+            EPHEMERAL_DIST_PASS="$(openssl rand -hex 20)"
+            echo "::add-mask::${EPHEMERAL_DIST_PASS}"
+            RESOLVED_DIST_STORE_PASS="$EPHEMERAL_DIST_PASS"
+            RESOLVED_DIST_KEY_PASS="$EPHEMERAL_DIST_PASS"
+            RESOLVED_DIST_KEY_ALIAS="dist"
+            keytool -genkeypair \
+              -keystore "$DIST_KS" \
+              -storetype PKCS12 \
+              -alias "$RESOLVED_DIST_KEY_ALIAS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "$RESOLVED_DIST_STORE_PASS" \
+              -keypass "$RESOLVED_DIST_KEY_PASS" \
+              -dname "CN=Marmalade CI Dist,O=Marmalade,C=US"
+          fi
+
+          cat > keystore.properties <<EOF
+          storeFile=$UPLOAD_KS
+          storePassword=$RESOLVED_STORE_PASS
+          keyAlias=$RESOLVED_KEY_ALIAS
+          keyPassword=$RESOLVED_KEY_PASS
+          distStoreFile=$DIST_KS
+          distStorePassword=$RESOLVED_DIST_STORE_PASS
+          distKeyAlias=$RESOLVED_DIST_KEY_ALIAS
+          distKeyPassword=$RESOLVED_DIST_KEY_PASS
+          EOF
+
+      - name: Run unit tests & build release APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon :app:testFdroidDebugUnitTest :app:assembleFdroidRelease :app:assemblePlayRelease
+
+      - name: Stage APKs & generate SHA256SUMS.txt
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          FDROID_APK="app/build/outputs/apk/fdroid/release/app-fdroid-release.apk"
+          PLAY_APK="app/build/outputs/apk/play/release/app-play-release.apk"
+
+          if [ ! -f "$FDROID_APK" ]; then
+            echo "::error::F-Droid release APK not found at $FDROID_APK"
+            ls -laR app/build/outputs/apk/ || true
+            exit 1
+          fi
+          if [ ! -f "$PLAY_APK" ]; then
+            echo "::error::Play release APK not found at $PLAY_APK"
+            ls -laR app/build/outputs/apk/ || true
+            exit 1
+          fi
+
+          mkdir -p release-artifacts
+          cp -v "$FDROID_APK" "release-artifacts/marmalade-chatterbox-fdroid-release.apk"
+          cp -v "$PLAY_APK" "release-artifacts/marmalade-chatterbox-play-release.apk"
+
+          APKSIGNER="${ANDROID_HOME}/build-tools/36.0.0/apksigner"
+          if [ -x "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --verbose --print-certs "release-artifacts/marmalade-chatterbox-fdroid-release.apk"
+            "$APKSIGNER" verify --verbose --print-certs "release-artifacts/marmalade-chatterbox-play-release.apk"
+          fi
+
+          (
+            cd release-artifacts
+            sha256sum \
+              marmalade-chatterbox-fdroid-release.apk \
+              marmalade-chatterbox-play-release.apk \
+              > SHA256SUMS.txt
+          )
+          cat release-artifacts/SHA256SUMS.txt
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: marmalade-chatterbox-apks-${{ github.run_number }}
+          path: |
+            release-artifacts/marmalade-chatterbox-fdroid-release.apk
+            release-artifacts/marmalade-chatterbox-play-release.apk
+            release-artifacts/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: v1.3.4-chatterbox.${{ github.run_number }}
+          name: Marmalade TTS Chatterbox v1.3.4 (Build #${{ github.run_number }})
+          generate_release_notes: true
+          files: |
+            release-artifacts/marmalade-chatterbox-fdroid-release.apk
+            release-artifacts/marmalade-chatterbox-play-release.apk
+            release-artifacts/SHA256SUMS.txt
+
+      - name: Scrub temporary keystores
+        if: always()
+        shell: bash
+        run: |
+          rm -f "$RUNNER_TEMP/upload.jks" "$RUNNER_TEMP/dist.jks" keystore.properties

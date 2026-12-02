@@ -1,5 +1,6 @@
 package app.marmalade.tts.perf
 
+import app.marmalade.tts.data.ChatterboxVoiceCatalog
 import app.marmalade.tts.data.KittenDirectVoiceCatalog
 import app.marmalade.tts.data.KokoroDirectVoiceCatalog
 import app.marmalade.tts.data.KokoroGermanVoiceCatalog
@@ -132,6 +133,8 @@ object EngineRecommender {
         KOKORO_DE to 2.12,
         POCKET to 1.70,
         VITS to 0.37,
+        CHATTERBOX to 3.50,
+        CHATTERBOX_TURBO to 2.40,
     )
 
     /**
@@ -147,6 +150,8 @@ object EngineRecommender {
         KOKORO_DE to 4.62,
         POCKET to 2.39,
         VITS to 0.79,
+        CHATTERBOX to 6.50,
+        CHATTERBOX_TURBO to 4.50,
     )
 
     /** The cost table for where this phone's in-app reader runs. */
@@ -251,4 +256,6 @@ object EngineRecommender {
     private const val KOKORO_DE = KokoroGermanVoiceCatalog.ENGINE
     private const val POCKET = PocketVoiceCatalog.ENGINE
     private const val VITS = VitsVoiceCatalog.ENGINE
+    private const val CHATTERBOX = ChatterboxVoiceCatalog.ENGINE
+    private const val CHATTERBOX_TURBO = ChatterboxVoiceCatalog.TURBO_ENGINE
 }
