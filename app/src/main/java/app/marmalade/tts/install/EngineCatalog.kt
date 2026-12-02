@@ -668,14 +668,14 @@ object EngineCatalog {
     }
 
     private val CHATTERBOX_TURBO_FILES: List<RemoteModelFile> = listOf(
-        RemoteModelFile("onnx/conditional_decoder_q4f16.onnx", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/conditional_decoder_q4f16.onnx", 2_394_210L),
-        RemoteModelFile("onnx/conditional_decoder_q4f16.onnx_data", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/conditional_decoder_q4f16.onnx_data", 162_996_136L),
-        RemoteModelFile("onnx/embed_tokens_q4f16.onnx", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/embed_tokens_q4f16.onnx", 2_548L),
-        RemoteModelFile("onnx/embed_tokens_q4f16.onnx_data", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/embed_tokens_q4f16.onnx_data", 33_648_688L),
-        RemoteModelFile("onnx/language_model_q4f16.onnx", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/language_model_q4f16.onnx", 276_803L),
-        RemoteModelFile("onnx/language_model_q4f16.onnx_data", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/language_model_q4f16.onnx_data", 183_981_430L),
-        RemoteModelFile("onnx/speech_encoder_q4f16.onnx", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/speech_encoder_q4f16.onnx", 1_217_655L),
-        RemoteModelFile("onnx/speech_encoder_q4f16.onnx_data", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/speech_encoder_q4f16.onnx_data", 177_289_008L),
+        RemoteModelFile("onnx/conditional_decoder_q4.onnx", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/conditional_decoder_q4.onnx", 2_179_022L),
+        RemoteModelFile("onnx/conditional_decoder_q4.onnx_data", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/conditional_decoder_q4.onnx_data", 246_397_384L),
+        RemoteModelFile("onnx/embed_tokens_q4.onnx", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/embed_tokens_q4.onnx", 2_844L),
+        RemoteModelFile("onnx/embed_tokens_q4.onnx_data", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/embed_tokens_q4.onnx_data", 37_286_384L),
+        RemoteModelFile("onnx/language_model_q4.onnx", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/language_model_q4.onnx", 274_572L),
+        RemoteModelFile("onnx/language_model_q4.onnx_data", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/language_model_q4.onnx_data", 204_456_572L),
+        RemoteModelFile("onnx/speech_encoder_q4.onnx", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/speech_encoder_q4.onnx", 1_200_346L),
+        RemoteModelFile("onnx/speech_encoder_q4.onnx_data", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/onnx/speech_encoder_q4.onnx_data", 229_560_112L),
         RemoteModelFile("tokenizer.json", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/tokenizer.json", 3_562_272L),
         RemoteModelFile("config.json", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/config.json", 1_188L),
         RemoteModelFile("generation_config.json", "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main/generation_config.json", 55L),
