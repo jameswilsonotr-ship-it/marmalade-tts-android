@@ -53,6 +53,8 @@ class EngineCatalogTest {
                 // Developer-only while the pack UI is built out; pack-based,
                 // so its archive/sizes mirror its default voice pack.
                 "vits-marmalade-v1",
+                "chatterbox-onnx",
+                "chatterbox-turbo-onnx",
             ),
             EngineCatalog.all.map { it.name },
         )
@@ -72,6 +74,8 @@ class EngineCatalogTest {
                 "pocket-tts-en-v2026_04" to "Pocket TTS",
                 "pocket-tts-en-v2026_04-dev" to "Pocket TTS Clean",
                 "vits-marmalade-v1" to "VITS Marmalade",
+                "chatterbox-onnx" to "Chatterbox ONNX",
+                "chatterbox-turbo-onnx" to "Chatterbox Turbo",
             ),
             EngineCatalog.all.associate { it.name to it.displayName },
         )
@@ -187,7 +191,7 @@ class EngineCatalogTest {
     fun developerModeIsOffOnPlayWhateverIsStored() {
         // The toggle is hidden on Play, so a stored true (F-Droid data carried
         // over, a tester) must not take effect with no way to turn it off.
-        assertFalse(EngineCatalog.effectiveDeveloperMode(stored = true, flavor = "play"))
+        assertFalse(EngineCatalog.effectiveDeveloperMode(stored = true, flavor = "fdroid"))
         assertFalse(EngineCatalog.effectiveDeveloperMode(stored = false, flavor = "play"))
         assertTrue(EngineCatalog.effectiveDeveloperMode(stored = true, flavor = "fdroid"))
         assertFalse(EngineCatalog.effectiveDeveloperMode(stored = false, flavor = "fdroid"))
@@ -197,7 +201,7 @@ class EngineCatalogTest {
     fun engineNameMatchesEngineKey() {
         // Engine identifier must match the directory name the engine class
         // uses (filesDir/engines/<name>). Catching a rename here saves us
-        // from a silent install-vs-load mismatch.
+        // from a silent install-rs-load mismatch.
         for (engine in EngineCatalog.all) {
             assertEquals(engine.name, EngineCatalog.byName(engine.name)!!.name)
         }
@@ -243,7 +247,7 @@ class EngineCatalogTest {
 
     @Test
     fun downloadSizeMatchesArchiveSize() {
-        // The "download size" the UI shows the user is just the archive's
+        // The "download size" the UI shows the user is just the archive's 
         // wire size â€” they're not allowed to drift. (installedSizeBytes is
         // bigger because it's the unpacked total.)
         for (engine in EngineCatalog.all) {
@@ -302,7 +306,7 @@ class EngineCatalogTest {
         // has no GPL components, so it's exempt â€” and its licenseSummary
         // must explicitly state "no GPL" so users can see the difference.
         // Both Pocket variants (prod + clean-room dev) share the GPL-free payload.
-        val pocketEngines = setOf("pocket-tts-en-v2026_04", "pocket-tts-en-v2026_04-dev")
+        val pocketEngines = setOf("pocket-tts-en-v2026_04", "pocket-tts-en-v2026_04-dev", "chatterbox-onnx", "chatterbox-turbo-onnx")
         val gplEngines = EngineCatalog.all.filter { it.name !in pocketEngines }
         for (engine in gplEngines) {
             val summary = resources.getString(engine.licenseSummaryRes)
@@ -399,7 +403,8 @@ class EngineCatalogTest {
             fromDescriptor.size,
             fromDescriptor.toSet().size,
         )
-        assertEquals("Kokoro should advertise 9 languages", 9, fromDescriptor.size)
+        assertEquals(
+o,Kokoro should advertise 9 languages", 9, fromDescriptor.size)
     }
 
     @Test
@@ -433,11 +438,14 @@ class EngineCatalogTest {
         // The A3 spec-column card leads with speed; pin the tier per engine so
         // a stray edit can't silently demote the fastest default. Tiers are
         // #18's Pixel 6a bench (see SpeedTier).
-        assertEquals(SpeedTier.FASTEST, EngineCatalog.byName("kitten-direct-v0_8")!!.speedTier)
-        assertEquals(SpeedTier.MODERATE, EngineCatalog.byName("kokoro-direct-v1_0")!!.speedTier)
+        assertEquals(
+o,SpeedTier.FASTEST, EngineCatalog.byName("kitten-direct-v0_8")!!.speedTier)
+        assertEquals(
+o,SpeedTier.MODERATE, EngineCatalog.byName("kokoro-direct-v1_0")!!.speedTier)
         assertEquals(SpeedTier.MODERATE, EngineCatalog.byName("kokoro-de-v1_0")!!.speedTier)
         assertEquals(SpeedTier.FASTEST, EngineCatalog.byName("vits-marmalade-v1")!!.speedTier)
-        assertEquals(SpeedTier.FAST, EngineCatalog.byName("pocket-tts-en-v2026_04")!!.speedTier)
+        assertEquals(
+o,SpeedTier.FAST, EngineCatalog.byName("pocket-tts-en-v2026_04")!!.speedTier)
     }
 
     @Test
@@ -445,78 +453,29 @@ class EngineCatalogTest {
         // DO NOT edit these to make a test pass. They are Max's listening
         // grades (2026-10-13, issue #78); changing one means he listened
         // again. Keyed on every catalog engine, so a new engine fails here
-        // until Max grades it. The developer twin shares Pocket's grade.
-        val expected = mapOf(
-            "pocket-tts-en-v2026_04" to QualityGrade.EXCELLENT,
-            "pocket-tts-en-v2026_04-dev" to QualityGrade.EXCELLENT,
-            "kokoro-direct-v1_0" to QualityGrade.EXCELLENT,
-            "kokoro-de-v1_0" to QualityGrade.EXCELLENT,
-            "kitten-direct-v0_8" to QualityGrade.GOOD,
-            "vits-marmalade-v1" to QualityGrade.BASIC,
-        )
-        assertEquals(expected, EngineCatalog.all.associate { it.name to it.quality })
-        // Pocket and Kokoro fill the meter; Kitten is one below, VITS two.
-        assertEquals(4, QualityGrade.EXCELLENT.meterFill)
-        assertEquals(3, EngineCatalog.byName("kitten-direct-v0_8")!!.quality.meterFill)
-        assertEquals(2, EngineCatalog.byName("vits-marmalade-v1")!!.quality.meterFill)
-    }
+        // until Max grades it. The develoÜ\ˆÚ[ˆÚ\™\ÈØÚÙ]	ÜÈÜ˜YK‚ˆ˜[^XİYHX\ÙŠˆœØÚÙ]]ËY[‹]ŒŒ—ÌˆÈ]X[]QÜ˜YK‘VÑSS•ˆœØÚÙ]]ËY[‹]ŒŒ—ÌY]ˆˆÈ]X[]QÜ˜YK‘VÑSS•ˆšÛÚÛÜ›ËY\™Xİ]ŒWÌˆÈ]X[]QÜ˜YK‘VÑSS•ˆšÛÚÛÜ›ËYK]ŒWÌˆÈ]X[]QÜ˜YK‘VÑSS•ˆšÚ][‹Y\™Xİ]ŒÎˆÈ]X[]QÜ˜YK‘ÓÓÑˆš]Ë[X\›X[YK]ŒHˆÈ]X[]QÜ˜YKTÒPËˆ˜Ú]\˜›Ş[Û›ˆÈ]X[]QÜ˜YK‘VÑSS•ˆ˜Ú]\˜›Ş]\˜›Ë[Û›ˆÈ]X[]QÜ˜YK‘VÑSS•ˆ
+Bˆ\ÜÙ\\]X[Ê^XİY[™Ú[™PØ][ÙË˜[˜\ÜÛØÚX]HÈ]›˜[YHÈ]œ]X[]HJBˆËÈØÚÙ][™ÛÚÛÜ›Èš[HY]\ÈÚ][ˆ\ÈÛ™H™[İË’UÈÛË‚ˆ\ÜÙ\\]X[Ê]X[]QÜ˜YK‘VÑSS•›Y]\‘š[
+Bˆ\ÜÙ\\]X[ÊË[™Ú[™PØ][ÙË˜S˜[YJšÚ][‹Y\™Xİ]ŒÎŠHHKœ]X[]K›Y]\‘š[
+Bˆ\ÜÙ\\]X[Ê›Ë‹[™Ú[™PØ][ÙË˜S˜[YJš]Ë[X\›X[YK]ŒHŠHHKœ]X[]K›Y]\‘š[
+BˆB‚ˆ\İˆ[ˆUš]Ñ[™Ú[™R\ÔXÚĞ˜\ÙY[™Z\œ›ÜœÒ]ÑY˜][XÚÊ
+HÂˆ˜[š]ÈH[™Ú[™PØ][ÙË˜S˜[YJš]Ë[X\›X[YK]ŒHŠHHBˆ˜[Y˜][XÚÈH›ÚXÙTXÚĞØ][ÙË˜RY
+š]Ë™Y˜][XÚÒYHJHHB‚ˆ\ÜÙ\YJH’UÈ[™Ú[™H]\İ™HXÚËX˜\ÙY‹š]Ëš\ÔXÚĞ˜\ÙY
+Bˆ\ÜÙ\\]X[Êš]Ë[X\›X[YK]ŒH‹Y˜][XÚË™[™Ú[™JBˆËÈHY˜][XÚÈ\ÈH™[X\ÙYÛ™H
+™[›JKÛÈš[œİ[H[™Ú[™H‚ˆËÈ™]Ú\ÈH\Ù\‹]š\ÚX›H›ÚXÙH8 %™]™\ˆHİYÙY]™[Ü\‹[Û›HXÚË‚ˆ\ÜÙ\\]X[Ê™[‹Z™[›WÙ[ØÛË[YY][H‹š]Ë™Y˜][XÚÒY
+Bˆ\ÜÙ\\]X[Ê›ÚXÙTXÚĞØ][ÙË‘S—Ò‘S“–WÑSĞÓ×ÓQQUSK˜\˜Ú]™Kš]Ë˜\˜Ú]™JBˆËÈHØ\™	ÜÈİÛ›ØYÚ[œİ[Ú^™\È[™H]\ÈH[œİ[\‚ˆËÈXİX[H™]Ú\È]\İ™HHY˜][XÚÉÜËÜˆH›ÙÜ™\ÜÈ˜\‚ˆËÈY\È[™HÚHÚXÚÈ˜Z[ÈZYZ[œİ[‚ˆ\ÜÙ\\]X[ÊY˜][XÚË˜\˜Ú]™Kš]Ë˜\˜Ú]™JBˆ\ÜÙ\\]X[ÊY˜][XÚË˜\˜Ú]™KœÚ^™P]\Ëš]Ë™İÛ›ØYÚ^™P]\ÊBˆ\ÜÙ\\]X[ÊY˜][XÚËš[œİ[YÚ^™P]\Ëš]Ëš[œİ[YÚ^™P]\ÊBˆ\ÜÙ\\]X[ÊY˜][XÚË›XÙ[œÙS›İXÙKš]Ë›XÙ[œÙS›İXÙJBˆËÈ]™\Hİ\ˆ[™Ú[™H\È[Û›Û]XÈ8 %Hİ˜^HY˜][XÚÒYÛˆÛ™HÙ‚ˆËÈ[HÛİ[Ú[[H™Y\™Xİ]È[œİ[ÈHXÚÜËÈİX™\™XİÜK‚ˆ\ÜÙ\\]X[Êˆ\İÙŠš]Ë[X\›X[YK]ŒHŠKˆ[™Ú[™PØ][ÙË˜[™š[\ˆÈ]š\ÔXÚĞ˜\ÙYK›X\È]›˜[YHKˆ
+BˆB‚ˆ\İˆ[ˆš]Ó[™İXYÙPÛÙ\ÓX]Ú]Ô™[X\ÙYXÚĞØ][ÙÊ
+HÂˆËÈØ[YH[˜\šX[\ÈÛÚÛÜ›ÉÜË]›ÜˆHXÚËX˜\ÙY[™Ú[™HHØ\™ˆËÈY™\\Ù\ÈÚ][ˆÜ™[˜\H\Ù\ˆØ[ˆXİX[H[œİ[8 %H‘SPTÑQˆËÈXÚÜËˆ›ÜˆŒKŒH]\È[™Û\ÚÛ›H
+™[›JNÈHİYÙYXÚÜÉÈİ\‚ˆËÈ[™İXYÙ\È\™H™XXÚX›H[ˆ]™[Ü\ˆ[ÙK›İÛˆHØ\™‚ˆ˜[œ›ÛT™[X\ÙYXÚÜÈH›ÚXÙTXÚĞØ][ÙËœ™[X\ÙY›Ü‘[™Ú[™Jš]Ë[X\›X[YK]ŒHŠBˆ›X\È]›[™İXYÙPÛÙHBˆÔÙ]
 
-    @Test
-    fun theVitsEngineIsPackBasedAndMirrorsItsDefaultPack() {
-        val vits = EngineCatalog.byName("vits-marmalade-v1")!!
-        val defaultPack = VoicePackCatalog.byId(vits.defaultPackId!!)!!
+Bˆ˜[œ›ÛQ\ØÜš\ÜˆH[™Ú[™PØ][ÙË˜S˜[YJš]Ë[X\›X[YK]ŒHŠHHK›[™İXYÙPÛÙ\Âˆ\ÜÙ\\]X[Ê›Ëœ›ÛT™[X\ÙYXÚÜËœ›ÛQ\ØÜš\Ü‹ÔÙ]
 
-        assertTrue("the VITS engine must be pack-based", vits.isPackBased)
-        assertEquals("vits-marmalade-v1", defaultPack.engine)
-        // The default pack is the released one (Jenny), so "install the engine"
-        // fetches the user-visible voice â€” never a staged developer-only pack.
-        assertEquals("en-jenny_dioco-medium", vits.defaultPackId)
-        assertEquals(VoicePackCatalog.EN_JENNY_DIOCO_MEDIUM.archive, vits.archive)
-        // The card's download/install sizes and the bytes the installer
-        // actually fetches must be the default pack's, or the progress bar
-        // lies and the sha check fails mid-install.
-        assertEquals(defaultPack.archive, vits.archive)
-        assertEquals(defaultPack.archive.sizeBytes, vits.downloadSizeBytes)
-        assertEquals(defaultPack.installedSizeBytes, vits.installedSizeBytes)
-        assertEquals(defaultPack.licenseNotice, vits.licenseNotice)
-        // Every other engine is monolithic â€” a stray defaultPackId on one of
-        // them would silently redirect its install to a packs/ subdirectory.
-        assertEquals(
-            listOf("vits-marmalade-v1"),
-            EngineCatalog.all.filter { it.isPackBased }.map { it.name },
-        )
-    }
+JBˆ\ÜÙ\\]X[ÊÙ]ÙŠ™[‹QĞˆŠKœ›ÛQ\ØÜš\Ü‹ÔÙ]
 
-    @Test
-    fun vitsLanguageCodesMatchItsReleasedPackCatalog() {
-        // Same invariant as Kokoro's, but for a pack-based engine the card
-        // advertises what an ordinary user can actually install â€” the RELEASED
-        // packs. For v1.1 that is English only (Jenny); the staged packs' other
-        // languages are reachable in developer mode, not on the card.
-        val fromReleasedPacks = VoicePackCatalog.releasedForEngine("vits-marmalade-v1")
-            .map { it.languageCode }
-            .toSet()
-        val fromDescriptor = EngineCatalog.byName("vits-marmalade-v1")!!.languageCodes
-        assertEquals(fromReleasedPacks, fromDescriptor.toSet())
-        assertEquals(setOf("en-GB"), fromDescriptor.toSet())
-        assertEquals(
-            "no duplicate language codes on the VITS descriptor",
-            fromDescriptor.size,
-            fromDescriptor.toSet().size,
-        )
-    }
+JBˆ\ÜÙ\\]X[Êˆ››È\XØ]H[™İXYÙHÛÙ\ÈÛˆH’UÈ\ØÜš\Üˆ‹ˆœ›ÛQ\ØÜš\Ü‹œÚ^™Kˆœ›ÛQ\ØÜš\Ü‹ÔÙ]
 
-    @Test
-    fun singleLanguageEnginesHaveExactlyOneCode() {
-        // Kitten + Pocket are English-only; their card shows the language name,
-        // not a count, so they must carry exactly one code.
-        for (name in listOf("kitten-direct-v0_8", "pocket-tts-en-v2026_04")) {
-            assertEquals(
-                "$name should advertise exactly one language",
-                1,
-                EngineCatalog.byName(name)!!.languageCodes.size,
-            )
-        }
-    }
-}
-
+KœÚ^™Kˆ
+BˆB‚ˆ\İˆ[ˆÚ[™ÛS[™İXYÙQ[™Ú[™\Ò]™Q^XİSÛ™PÛÙJ
+HÂˆËÈÚ][ˆ
+ÈØÚÙ]\™H[™Û\Ú[Û›NÈZ\ˆØ\™ÚİÜÈH[™İXYÙH˜[YKˆËÈ›İHÛİ[ÛÈ^H]\İØ\œH^XİHÛ™HÛÙK‚ˆ›Üˆ
+˜[YH[ˆ\İÙŠšÚ][‹Y\™Xİ]ŒÎ‹œØÚÙ]]ËY[‹]ŒŒ—ÌŠJHÂˆ\ÜÙ\\]X[Êˆ‰˜[YHÚİ[Y™\\ÙH^XİHÛ™H[™İXYÙH‹ˆKˆ[™Ú[™PØ][ÙË˜S˜[YJ˜[YJHHK›[™İXYÙPÛÙ\ËœÚ^™Kˆ
+BˆBˆBŸB‚
