@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.util.Log
 import androidx.activity.ComponentActivity
+import app.marmalade.tts.data.ChatterboxVoiceCatalog
 import app.marmalade.tts.data.CloudApiVoiceCatalog
 import app.marmalade.tts.data.KittenDirectVoiceCatalog
 import app.marmalade.tts.data.KokoroDirectVoiceCatalog
@@ -17,6 +18,8 @@ import app.marmalade.tts.engine.kitten.KittenDirectEngine
 import app.marmalade.tts.engine.kokoro.KokoroDirectEngine
 import app.marmalade.tts.engine.kokoro.KokoroGermanEngine
 import app.marmalade.tts.engine.api.CloudApiEngine
+import app.marmalade.tts.engine.chatterbox.ChatterboxDirectEngine
+import app.marmalade.tts.engine.chatterbox.ChatterboxTurboEngine
 import app.marmalade.tts.engine.vits.VitsDirectEngine
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -55,6 +58,8 @@ class CheckVoiceDataActivity : ComponentActivity() {
     @Inject lateinit var kokoroGerman: KokoroGermanEngine
     @Inject lateinit var pocket: PocketEngine
     @Inject lateinit var vits: VitsDirectEngine
+    @Inject lateinit var chatterboxDirect: ChatterboxDirectEngine
+    @Inject lateinit var chatterboxTurbo: ChatterboxTurboEngine
     @Inject lateinit var cloudApi: CloudApiEngine
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -102,6 +107,8 @@ class CheckVoiceDataActivity : ComponentActivity() {
         KokoroGermanVoiceCatalog.ENGINE -> kokoroGerman.isInstalled()
         KittenDirectVoiceCatalog.ENGINE -> kittenDirect.isInstalled()
         PocketVoiceCatalog.ENGINE -> pocket.isInstalled()
+        ChatterboxVoiceCatalog.ENGINE -> chatterboxDirect.isInstalled()
+        ChatterboxVoiceCatalog.TURBO_ENGINE -> chatterboxTurbo.isInstalled()
         CloudApiVoiceCatalog.ENGINE -> cloudApi.isInstalled()
         else -> false
     }

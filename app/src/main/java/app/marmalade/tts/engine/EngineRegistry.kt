@@ -1,5 +1,6 @@
 package app.marmalade.tts.engine
 
+import app.marmalade.tts.data.ChatterboxVoiceCatalog
 import app.marmalade.tts.data.CloudApiVoiceCatalog
 import app.marmalade.tts.data.KittenDirectVoiceCatalog
 import app.marmalade.tts.data.KokoroDirectVoiceCatalog
@@ -8,6 +9,8 @@ import app.marmalade.tts.data.PocketDevVoiceCatalog
 import app.marmalade.tts.data.PocketVoiceCatalog
 import app.marmalade.tts.data.VitsVoiceCatalog
 import app.marmalade.tts.engine.api.CloudApiEngine
+import app.marmalade.tts.engine.chatterbox.ChatterboxDirectEngine
+import app.marmalade.tts.engine.chatterbox.ChatterboxTurboEngine
 import app.marmalade.tts.engine.kitten.KittenDirectEngine
 import app.marmalade.tts.engine.kokoro.KokoroDirectEngine
 import app.marmalade.tts.engine.kokoro.KokoroGermanEngine
@@ -40,9 +43,23 @@ class EngineRegistry internal constructor(engines: List<TtsEngine>) {
         pocket: PocketEngine,
         pocketDev: PocketDevEngine,
         vits: VitsDirectEngine,
+        chatterboxDirect: ChatterboxDirectEngine,
+        chatterboxTurbo: ChatterboxTurboEngine,
         cloudApi: CloudApiEngine,
         buildTypeEngines: Set<@JvmSuppressWildcards TtsEngine>,
-    ) : this(listOf(kokoroDirect, kokoroGerman, kittenDirect, pocket, pocketDev, vits, cloudApi) + buildTypeEngines)
+    ) : this(
+        listOf(
+            kokoroDirect,
+            kokoroGerman,
+            kittenDirect,
+            pocket,
+            pocketDev,
+            vits,
+            chatterboxDirect,
+            chatterboxTurbo,
+            cloudApi,
+        ) + buildTypeEngines
+    )
 
     private val table: Map<String, TtsEngine> = engines.associateByTo(LinkedHashMap()) { it.engineName }
 
@@ -85,6 +102,8 @@ class EngineRegistry internal constructor(engines: List<TtsEngine>) {
             PocketVoiceCatalog.ENGINE,
             PocketDevVoiceCatalog.ENGINE,
             VitsVoiceCatalog.ENGINE,
+            ChatterboxVoiceCatalog.ENGINE,
+            ChatterboxVoiceCatalog.TURBO_ENGINE,
             CloudApiVoiceCatalog.ENGINE,
         ) + BuildTypeEngines.names
 
